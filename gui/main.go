@@ -52,7 +52,13 @@ const (
 var (
 	modelPath = assets.Path(assets.CardModel)
 	dllPath   = assets.Path(assets.OnnxRuntime)
-	ocrDll    = assets.Path(assets.RapidOcr)
+	ocrDll    = assets.Path(assets.RapidOcrDll)
+	ocrModels = detect.OcrModels{
+		Det:  assets.Path(assets.OcrDet),
+		Cls:  assets.Path(assets.OcrCls),
+		Rec:  assets.Path(assets.OcrRec),
+		Keys: assets.Path(assets.OcrKeys),
+	}
 )
 
 // 卡片缩略图尺寸已改为按张数自适应（cardSizeFor），不再用全局固定值。
@@ -302,7 +308,7 @@ func main() {
 		} else {
 			g.det = det
 		}
-		ocr, err := detect.NewOcr(ocrDll)
+		ocr, err := detect.NewOcr(ocrDll, ocrModels)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "OCR 初始化失败:", err)
 		} else {

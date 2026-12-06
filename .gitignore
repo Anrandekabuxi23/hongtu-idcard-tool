@@ -1,3 +1,27 @@
+# ---- 构建产物 ----
+*.exe
+*.dll
+*.test
+dist/
+build/
+
+# ---- 运行时依赖：体积大、授权独立，随 Release 包分发，不进仓库 ----
+*.onnx
+model/
+
+# ---- 临时与中间文件 ----
+_re_work/
+out/
 *.bak
 *.new.exe
+*.tmp
+*.log
 示例身份证.png
+Thumbs.db
+desktop.ini
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
+*~

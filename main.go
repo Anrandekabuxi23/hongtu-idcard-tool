@@ -20,7 +20,13 @@ import (
 var (
 	modelPath = assets.Path(assets.CardModel)
 	dllPath   = assets.Path(assets.OnnxRuntime)
-	ocrDll    = assets.Path(assets.RapidOcr)
+	ocrDll    = assets.Path(assets.RapidOcrDll)
+	ocrModels = detect.OcrModels{
+		Det:  assets.Path(assets.OcrDet),
+		Cls:  assets.Path(assets.OcrCls),
+		Rec:  assets.Path(assets.OcrRec),
+		Keys: assets.Path(assets.OcrKeys),
+	}
 )
 
 func main() {
@@ -83,7 +89,7 @@ func main() {
 		if err := os.MkdirAll(outDir, 0o755); err != nil {
 			die("创建输出目录:", err)
 		}
-		ocr, err := detect.NewOcr(ocrDll)
+		ocr, err := detect.NewOcr(ocrDll, ocrModels)
 		if err != nil {
 			die("初始化 OCR:", err)
 		}
@@ -135,7 +141,7 @@ func main() {
 		if err := os.MkdirAll(outDir, 0o755); err != nil {
 			die("创建输出目录:", err)
 		}
-		ocr, err := detect.NewOcr(ocrDll)
+		ocr, err := detect.NewOcr(ocrDll, ocrModels)
 		if err != nil {
 			die("初始化 OCR:", err)
 		}
@@ -157,6 +163,12 @@ func main() {
 				detect.SideFront: "正面", detect.SideBack: "反面", detect.SideUnknown: "未知",
 			}[side]
 			fmt.Printf("  #%d -> %s（OCR %d 块）\n", i, sideName, len(blocks))
+			// 调试用：把识别到的文本、姓名、有效期一并打出来，方便核对准确率
+			for _, b := range blocks {
+				fmt.Printf("       | %s\n", b.Text)
+			}
+			fmt.Printf("       姓名=%q 有效期=%q\n",
+				detect.ExtractName(blocks), detect.ExtractExpiry(blocks).Text())
 
 			out := filepath.Join(outDir, fmt.Sprintf("card_%d_%s.png", i, side))
 			fo, err := os.Create(out)

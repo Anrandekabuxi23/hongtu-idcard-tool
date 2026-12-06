@@ -1,7 +1,6 @@
 // Package assets 负责定位运行时依赖的原生文件（模型与 DLL）。
 //
-// 这三个文件体积较大（合计约 30 MB），且各自有独立的授权条款，
-// 因此不随本仓库分发，需要使用者自行放入 model 目录。查找顺序：
+// 这些文件合计约 53 MB，全部必须放在同一个目录里。查找顺序：
 //
 //  1. 环境变量 IDCARD_MODEL_DIR 指向的目录
 //  2. 可执行文件所在目录
@@ -9,8 +8,8 @@
 //  4. 当前工作目录
 //  5. 当前工作目录下的 model 子目录
 //
-// 三个文件必须放在同一个目录里：RapidOcrOnnx64.dll 依赖同目录的
-// onnxruntime.dll，分散放置会加载失败。
+// 之所以要求集中放置：onnxruntime.dll 与 OCR 的三个 ONNX 模型都由
+// 加载器按相对位置查找，分散放置会加载失败。
 package assets
 
 import (
@@ -19,14 +18,22 @@ import (
 	"sync"
 )
 
-// 运行时依赖的三个原生文件
+// 运行时依赖的原生文件，全部放在同一个目录里
 const (
 	// CardModel 卡片检测模型（SCRFD 34g）
 	CardModel = "carddetection_scrfd34gkps.onnx"
-	// OnnxRuntime ONNX Runtime 动态库
+	// OnnxRuntime ONNX Runtime 动态库（卡片检测用）
 	OnnxRuntime = "onnxruntime.dll"
-	// RapidOcr OCR 引擎动态库（模型内嵌，无需额外文件）
-	RapidOcr = "RapidOcrOnnx64.dll"
+	// RapidOcrDll OCR 引擎动态库（RapidAI/RapidOcrOnnx 官方 C 接口版）
+	RapidOcrDll = "RapidOcrOnnx.dll"
+	// OcrDet OCR 文本检测模型
+	OcrDet = "ch_PP-OCRv3_det_infer.onnx"
+	// OcrCls OCR 方向分类模型
+	OcrCls = "ch_ppocr_mobile_v2.0_cls_infer.onnx"
+	// OcrRec OCR 文字识别模型
+	OcrRec = "ch_PP-OCRv3_rec_infer.onnx"
+	// OcrKeys OCR 识别字典，必须与 OcrRec 配套
+	OcrKeys = "ppocr_keys_v1.txt"
 )
 
 // EnvDir 指定模型目录的环境变量名
@@ -81,11 +88,14 @@ func Dir() string {
 	return dir
 }
 
+// Required 列出程序运行所需的全部原生文件
+var Required = []string{CardModel, OnnxRuntime, RapidOcrDll, OcrDet, OcrCls, OcrRec, OcrKeys}
+
 // Missing 返回当前目录下缺失的依赖文件名
 func Missing() []string {
 	once.Do(resolve)
 	var m []string
-	for _, n := range []string{CardModel, OnnxRuntime, RapidOcr} {
+	for _, n := range Required {
 		if _, err := os.Stat(filepath.Join(dir, n)); err != nil {
 			m = append(m, n)
 		}
