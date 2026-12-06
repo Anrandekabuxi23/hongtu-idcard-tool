@@ -50,7 +50,7 @@ func main() {
 	data := out.Bytes()
 	fmt.Printf("PDF: %d 字节\n", len(data))
 
-	path := `C:\Users\CCC\Desktop\IDCRAD_TOOL\_re_work\pdftest_A4.pdf`
+	path := `pdftest_A4.pdf`
 	if err := os.WriteFile(path, data, 0o644); err != nil {
 		fmt.Println("写文件失败:", err)
 		os.Exit(1)

@@ -139,7 +139,7 @@ func main() {
 		fmt.Printf("  字形 %c OK (idx=%d)\n", r, idx)
 	}
 
-	if err := os.WriteFile(`C:\Users\CCC\Desktop\IDCRAD_TOOL\_re_work\msyh_extracted.ttf`, ttf, 0o644); err == nil {
-		fmt.Println("已导出副本: _re_work/msyh_extracted.ttf")
+	if err := os.WriteFile(`msyh_extracted.ttf`, ttf, 0o644); err == nil {
+		fmt.Println("已导出副本: msyh_extracted.ttf")
 	}
 }

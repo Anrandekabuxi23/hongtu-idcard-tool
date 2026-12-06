@@ -124,7 +124,7 @@ var (
 	modWinspool  = syscall.NewLazyDLL("winspool.drv")
 	procEnumPrt  = modWinspool.NewProc("EnumPrintersW")
 	procOpenPrt  = modWinspool.NewProc("OpenPrinterW")
-	procClosePrt = modWinspool.NewProc("ClosePrinterW")
+	procClosePrt = modWinspool.NewProc("ClosePrinter")
 	procDocProp  = modWinspool.NewProc("DocumentPropertiesW")
 	procGetDefP  = modWinspool.NewProc("GetDefaultPrinterW")
 	procCreateDC = modGdi32.NewProc("CreateDCW")

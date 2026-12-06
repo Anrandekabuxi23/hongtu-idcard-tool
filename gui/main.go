@@ -31,6 +31,7 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
+	"idcardmerge/assets"
 	"idcardmerge/detect"
 	"idcardmerge/imgproc"
 )
@@ -48,10 +49,10 @@ const (
 	appID = "com.hongtu.idcardtool"
 )
 
-const (
-	modelPath = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\carddetection_scrfd34gkps.onnx`
-	dllPath   = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\onnxruntime.dll`
-	ocrDll    = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\RapidOcrOnnx64.dll`
+var (
+	modelPath = assets.Path(assets.CardModel)
+	dllPath   = assets.Path(assets.OnnxRuntime)
+	ocrDll    = assets.Path(assets.RapidOcr)
 )
 
 // 卡片缩略图尺寸已改为按张数自适应（cardSizeFor），不再用全局固定值。
@@ -289,18 +290,24 @@ func main() {
 	})
 
 	// 初始化引擎
-	det, err := detect.NewDetector(modelPath, dllPath)
-	if err != nil {
-		g.status.SetText("检测引擎初始化失败: " + err.Error())
-		fmt.Fprintln(os.Stderr, err)
+	if miss := assets.Missing(); len(miss) > 0 {
+		msg := "缺少运行时文件（" + strings.Join(miss, "、") + "），请放入 " + assets.Dir()
+		g.status.SetText(msg)
+		fmt.Fprintln(os.Stderr, msg)
 	} else {
-		g.det = det
-	}
-	ocr, err := detect.NewOcr(ocrDll)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "OCR 初始化失败:", err)
-	} else {
-		g.ocr = ocr
+		det, err := detect.NewDetector(modelPath, dllPath)
+		if err != nil {
+			g.status.SetText("检测引擎初始化失败: " + err.Error())
+			fmt.Fprintln(os.Stderr, err)
+		} else {
+			g.det = det
+		}
+		ocr, err := detect.NewOcr(ocrDll)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "OCR 初始化失败:", err)
+		} else {
+			g.ocr = ocr
+		}
 	}
 	if g.det != nil {
 		defer g.det.Destroy()

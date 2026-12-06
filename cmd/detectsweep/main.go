@@ -9,12 +9,13 @@ import (
 	_ "image/png"
 	"os"
 
+	"idcardmerge/assets"
 	"idcardmerge/detect"
 )
 
-const (
-	modelPath = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\carddetection_scrfd34gkps.onnx`
-	dllPath   = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\onnxruntime.dll`
+var (
+	modelPath = assets.Path(assets.CardModel)
+	dllPath   = assets.Path(assets.OnnxRuntime)
 )
 
 func main() {
@@ -31,9 +32,9 @@ func main() {
 	files := os.Args[1:]
 	if len(files) == 0 {
 		files = []string{
-			`C:\Users\CCC\Desktop\IDCRAD_TOOL\_re_work\det_scene_multi.png`,
-			`C:\Users\CCC\Desktop\IDCRAD_TOOL\_re_work\det_scene_gap.png`,
-			`C:\Users\CCC\Desktop\IDCRAD_TOOL\_re_work\det_scene_multi_v.png`,
+			`det_scene_multi.png`,
+			`det_scene_gap.png`,
+			`det_scene_multi_v.png`,
 		}
 	}
 

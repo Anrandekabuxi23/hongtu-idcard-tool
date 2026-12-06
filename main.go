@@ -13,13 +13,14 @@ import (
 	"os"
 	"path/filepath"
 
+	"idcardmerge/assets"
 	"idcardmerge/detect"
 )
 
-const (
-	modelPath = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\carddetection_scrfd34gkps.onnx`
-	dllPath   = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\onnxruntime.dll`
-	ocrDll    = `C:\Users\CCC\Desktop\IDCRAD_TOOL\证件合并工具IDCardMerge v2.54\model\RapidOcrOnnx64.dll`
+var (
+	modelPath = assets.Path(assets.CardModel)
+	dllPath   = assets.Path(assets.OnnxRuntime)
+	ocrDll    = assets.Path(assets.RapidOcr)
 )
 
 func main() {
